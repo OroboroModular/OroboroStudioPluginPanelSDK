@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Oroboro Studio device panel (.oropanel), formats 1 and 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["panel", "name", "plugins", "rows"],
+  "properties": {
+    "panel": { "enum": [1, 2], "description": "The format's version: 2 for the eq, wave, transfer, xy, delay, spectrum, scope and meter displays" },
+    "name": { "type": "string", "minLength": 1 },
+    "author": { "type": "string" },
+    "plugins": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A CLAP plugin id, a VST3 class id (32 hex digits, with or without dashes), or an Audio Unit's type:subtype:manufacturer (four-character codes, case counts; a code as 8 hex digits)",
+        "anyOf": [
+          { "pattern": "^[^:]*$" },
+          { "pattern": "^([ -9;-~]{4}|[0-9A-Fa-f]{8}):([ -9;-~]{4}|[0-9A-Fa-f]{8}):([ -9;-~]{4}|[0-9A-Fa-f]{8})$" }
+        ]
+      }
+    },
+    "width": { "type": "number", "minimum": 160, "maximum": 900 },
+    "rows": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/row" } }
+  },
+  "$defs": {
+    "param": { "oneOf": [{ "type": "integer", "minimum": 0, "description": "The plugin's parameter id" }, { "type": "string", "description": "The parameter's name" }] },
+    "value": {
+      "description": "A parameter read in a unit: the parameter alone, or with the unit's values at its knob's two ends",
+      "oneOf": [
+        { "$ref": "#/$defs/param" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["param"],
+          "properties": {
+            "param": { "$ref": "#/$defs/param" },
+            "range": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" }, "description": "The value at the knob's lowest and highest" },
+            "scale": { "enum": ["linear", "log"] }
+          }
+        }
+      ]
+    },
+    "source": { "enum": ["output", "input", "both"] },
+    "band_shape": { "enum": ["bell", "peak", "lowshelf", "highshelf", "lowcut", "highpass", "highcut", "lowpass", "notch", "bandpass", "off"] },
+    "wave_shape": { "enum": ["sine", "triangle", "tri", "saw", "sawtooth", "ramp", "square", "pulse", "random", "sh", "s&h", "noise", "off"] },
+    "slope": { "type": "number", "enum": [6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96] },
+    "band": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["freq"],
+      "properties": {
+        "shape": {
+          "oneOf": [
+            { "$ref": "#/$defs/band_shape" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["param", "options"],
+              "properties": { "param": { "$ref": "#/$defs/param" }, "options": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/band_shape" } } }
+            }
+          ]
+        },
+        "freq": { "$ref": "#/$defs/value" },
+        "gain": { "$ref": "#/$defs/value" },
+        "q": { "$ref": "#/$defs/value" },
+        "slope": {
+          "oneOf": [
+            { "$ref": "#/$defs/slope" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["param", "options"],
+              "properties": { "param": { "$ref": "#/$defs/param" }, "options": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/slope" } } }
+            }
+          ]
+        },
+        "on": { "$ref": "#/$defs/param" }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groups"],
+      "properties": {
+        "weight": { "type": "number", "exclusiveMinimum": 0 },
+        "groups": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/group" } }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items"],
+      "properties": {
+        "title": { "type": "string" },
+        "items": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/item" } }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "span": { "type": "number", "minimum": 0.25, "maximum": 12 } },
+      "oneOf": [
+        { "properties": { "type": { "const": "knob" }, "param": { "$ref": "#/$defs/param" }, "label": { "type": "string" } }, "required": ["param"] },
+        { "properties": { "type": { "const": "slider" }, "param": { "$ref": "#/$defs/param" }, "label": { "type": "string" } }, "required": ["param"] },
+        { "properties": { "type": { "const": "switch" }, "param": { "$ref": "#/$defs/param" }, "label": { "type": "string" } }, "required": ["param"] },
+        {
+          "properties": { "type": { "const": "select" }, "param": { "$ref": "#/$defs/param" }, "label": { "type": "string" }, "options": { "type": "array", "items": { "type": "string" } } },
+          "required": ["param"]
+        },
+        { "properties": { "type": { "const": "label" }, "text": { "type": "string" } }, "required": ["text"] },
+        {
+          "properties": {
+            "type": { "const": "envelope" },
+            "attack": { "$ref": "#/$defs/param" },
+            "decay": { "$ref": "#/$defs/param" },
+            "sustain": { "$ref": "#/$defs/param" },
+            "release": { "$ref": "#/$defs/param" }
+          },
+          "anyOf": [{ "required": ["attack"] }, { "required": ["decay"] }, { "required": ["sustain"] }, { "required": ["release"] }]
+        },
+        {
+          "properties": { "type": { "const": "filter" }, "cutoff": { "$ref": "#/$defs/param" }, "resonance": { "$ref": "#/$defs/param" }, "shape": { "enum": ["lowpass", "highpass", "bandpass"] } },
+          "required": ["cutoff"]
+        },
+        { "properties": { "type": { "const": "space" } } },
+        {
+          "description": "Format 2: an EQ's curve, a handle on each band",
+          "properties": {
+            "type": { "const": "eq" },
+            "bands": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/band" } },
+            "range": { "type": "number", "minimum": 1, "maximum": 48 },
+            "spectrum": { "$ref": "#/$defs/source" }
+          },
+          "required": ["bands"]
+        },
+        {
+          "description": "Format 2: an oscillator's or LFO's wave",
+          "properties": {
+            "type": { "const": "wave" },
+            "shape": {
+              "oneOf": [
+                { "$ref": "#/$defs/wave_shape" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["param", "options"],
+                  "properties": { "param": { "$ref": "#/$defs/param" }, "options": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/wave_shape" } } }
+                }
+              ]
+            },
+            "width": { "$ref": "#/$defs/value" },
+            "morph": { "$ref": "#/$defs/value" },
+            "morph_to": { "$ref": "#/$defs/wave_shape" },
+            "phase": { "$ref": "#/$defs/value" },
+            "level": { "$ref": "#/$defs/value" },
+            "cycles": { "type": "number", "minimum": 0.25, "maximum": 8 }
+          },
+          "required": ["shape"]
+        },
+        {
+          "description": "Format 2: a dynamics processor's curve, level out for level in",
+          "properties": {
+            "type": { "const": "transfer" },
+            "threshold": { "$ref": "#/$defs/value" },
+            "ratio": { "$ref": "#/$defs/value" },
+            "knee": { "$ref": "#/$defs/value" },
+            "mode": { "enum": ["compress", "expand", "limit"] }
+          },
+          "required": ["threshold"]
+        },
+        {
+          "description": "Format 2: two parameters on one pad",
+          "properties": { "type": { "const": "xy" }, "x": { "$ref": "#/$defs/param" }, "y": { "$ref": "#/$defs/param" }, "label": { "type": "string" } },
+          "required": ["x", "y"]
+        },
+        {
+          "description": "Format 2: a delay's echoes",
+          "properties": { "type": { "const": "delay" }, "time": { "$ref": "#/$defs/value" }, "feedback": { "$ref": "#/$defs/value" } },
+          "required": ["time"]
+        },
+        { "description": "Format 2: the plugin's sound as a spectrum", "properties": { "type": { "const": "spectrum" }, "source": { "$ref": "#/$defs/source" } } },
+        {
+          "description": "Format 2: the plugin's sound as a wave",
+          "properties": { "type": { "const": "scope" }, "source": { "enum": ["output", "input"] }, "time": { "type": "number", "minimum": 1, "maximum": 100 } }
+        },
+        { "description": "Format 2: level meters", "properties": { "type": { "const": "meter" }, "source": { "$ref": "#/$defs/source" } } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "panel": 2,
+  "name": "Example Wave Synth",
+  "author": "Oroboro",
+  "plugins": ["com.example.wavesynth", "FEDCBA9876543210FEDCBA9876543210", "aumu:ExWS:Exmp"],
+  "rows": [
+    {
+      "weight": 3,
+      "groups": [
+        {
+          "title": "Oscillator",
+          "items": [
+            {
+              "type": "wave",
+              "shape": { "param": "Osc Wave", "options": ["sine", "triangle", "saw", "pulse"] },
+              "width": "Pulse Width",
+              "morph": "Osc Morph",
+              "morph_to": "square",
+              "span": 2.5
+            },
+            { "type": "select", "param": "Osc Wave", "options": ["SIN", "TRI", "SAW", "PLS"] }
+          ]
+        },
+        {
+          "title": "Filter",
+          "items": [
+            { "type": "filter", "cutoff": "Cutoff", "resonance": "Resonance" },
+            { "type": "knob", "param": "Cutoff", "label": "CUTOFF" }
+          ]
+        },
+        {
+          "title": "Amp",
+          "items": [
+            { "type": "envelope", "attack": "Attack", "decay": "Decay", "sustain": "Sustain", "release": "Release" }
+          ]
+        }
+      ]
+    },
+    {
+      "weight": 2,
+      "groups": [
+        {
+          "title": "LFO",
+          "items": [
+            { "type": "wave", "shape": { "param": "LFO Shape", "options": ["sine", "triangle", "ramp", "square", "random"] }, "phase": "LFO Phase", "cycles": 2 },
+            { "type": "knob", "param": "LFO Rate", "label": "RATE" }
+          ]
+        },
+        {
+          "title": "Macro",
+          "items": [ { "type": "xy", "x": "Macro X", "y": "Macro Y", "label": "MORPH", "span": 1.5 } ]
+        },
+        {
+          "title": "Echo",
+          "items": [ { "type": "delay", "time": "Delay Time", "feedback": { "param": "Delay Feedback", "range": [0, 1.1] }, "span": 2 } ]
+        },
+        {
+          "title": "Out",
+          "items": [ { "type": "scope", "span": 1.5 }, { "type": "meter" } ]
+        }
+      ]
+    }
+  ]
+}

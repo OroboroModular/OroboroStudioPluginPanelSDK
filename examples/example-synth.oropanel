@@ -1,0 +1,35 @@
+{
+  "panel": 1,
+  "name": "Example Synth",
+  "author": "Oroboro",
+  "plugins": ["com.example.synth", "ABCDEF01-2345-6789-ABCD-EF0123456789"],
+  "rows": [
+    {
+      "groups": [
+        {
+          "title": "Oscillator",
+          "items": [
+            { "type": "select", "param": "Waveform", "options": ["SAW", "SQR", "TRI", "SIN"], "span": 2 },
+            { "type": "knob", "param": 4, "label": "DETUNE" }
+          ]
+        },
+        {
+          "title": "Filter",
+          "items": [
+            { "type": "filter", "cutoff": 8, "resonance": 9, "span": 2 },
+            { "type": "knob", "param": 8, "label": "CUTOFF" },
+            { "type": "knob", "param": 9, "label": "RESO" }
+          ]
+        },
+        {
+          "title": "Amp",
+          "items": [
+            { "type": "envelope", "attack": 12, "decay": 13, "sustain": 14, "release": 15, "span": 2 },
+            { "type": "knob", "param": 18, "label": "OUTPUT" },
+            { "type": "switch", "param": 16, "label": "CHORUS" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "panel": 1,
+  "name": "Example Delay",
+  "plugins": ["com.example.delay"],
+  "width": 380,
+  "rows": [
+    {
+      "weight": 1,
+      "groups": [
+        {
+          "items": [
+            { "type": "label", "text": "EXAMPLE DELAY", "span": 3 },
+            { "type": "switch", "param": "Sync", "label": "SYNC" },
+            { "type": "switch", "param": "Ping Pong", "label": "PING" }
+          ]
+        }
+      ]
+    },
+    {
+      "weight": 2,
+      "groups": [
+        {
+          "title": "Time",
+          "items": [
+            { "type": "knob", "param": "Time" },
+            { "type": "knob", "param": "Feedback" }
+          ]
+        },
+        {
+          "title": "Tone",
+          "items": [
+            { "type": "knob", "param": "Low Cut" },
+            { "type": "knob", "param": "High Cut" },
+            { "type": "knob", "param": "Mix" }
+          ]
+        }
+      ]
+    }
+  ]
+}

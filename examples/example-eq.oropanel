@@ -1,0 +1,75 @@
+{
+  "panel": 2,
+  "name": "Example EQ",
+  "author": "Oroboro",
+  "plugins": ["com.example.eq", "0123456789ABCDEF0123456789ABCDEF", "aufx:ExEQ:Exmp"],
+  "rows": [
+    {
+      "weight": 3,
+      "groups": [
+        {
+          "title": "EQ",
+          "items": [
+            {
+              "type": "eq",
+              "range": 18,
+              "spectrum": "both",
+              "span": 6,
+              "bands": [
+                { "shape": "lowcut", "freq": "Low Cut", "slope": { "param": "Low Cut Slope", "options": [12, 24, 48] } },
+                {
+                  "shape": { "param": "Band 1 Type", "options": ["lowshelf", "bell", "notch"] },
+                  "freq": { "param": 11, "range": [20, 20000], "scale": "log" },
+                  "gain": { "param": 12, "range": [-18, 18] },
+                  "q": { "param": 13, "range": [0.1, 18], "scale": "log" },
+                  "on": 14
+                },
+                {
+                  "freq": { "param": 21, "range": [20, 20000], "scale": "log" },
+                  "gain": { "param": 22, "range": [-18, 18] },
+                  "q": { "param": 23, "range": [0.1, 18], "scale": "log" },
+                  "on": 24
+                },
+                {
+                  "shape": { "param": "Band 3 Type", "options": ["highshelf", "bell", "notch"] },
+                  "freq": { "param": 31, "range": [20, 20000], "scale": "log" },
+                  "gain": { "param": 32, "range": [-18, 18] },
+                  "q": { "param": 33, "range": [0.1, 18], "scale": "log" },
+                  "on": 34
+                },
+                { "shape": "highcut", "freq": "High Cut" }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Out",
+          "items": [
+            { "type": "meter", "source": "both" },
+            { "type": "knob", "param": "Output", "label": "GAIN" }
+          ]
+        }
+      ]
+    },
+    {
+      "weight": 2,
+      "groups": [
+        {
+          "title": "Sound",
+          "items": [
+            { "type": "spectrum", "source": "output", "span": 4 },
+            { "type": "scope", "time": 30, "span": 2 }
+          ]
+        },
+        {
+          "title": "Bands",
+          "items": [
+            { "type": "switch", "param": 14, "label": "1" },
+            { "type": "switch", "param": 24, "label": "2" },
+            { "type": "switch", "param": 34, "label": "3" }
+          ]
+        }
+      ]
+    }
+  ]
+}
